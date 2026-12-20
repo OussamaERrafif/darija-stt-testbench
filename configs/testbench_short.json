@@ -1,0 +1,285 @@
+{
+ "intro_secs": 0,
+ "outro_secs": 9,
+ "specs": [
+  [
+   "developer",
+   "Mistral AI × MTNRA (Morocco's Ministry of Digital Transition)"
+  ],
+  [
+   "parameters",
+   "≈4.4 B · causal audio encoder + language decoder"
+  ],
+  [
+   "streaming",
+   "1 decoding step per 80 ms of audio · delay set to 480 ms"
+  ],
+  [
+   "input",
+   "16 kHz mono PCM"
+  ],
+  [
+   "runtime here",
+   "ONNX q4 (onnx-community) · transformers.js · CPU, 4 cores"
+  ],
+  [
+   "decoding",
+   "greedy · no language prompt · no post-processing"
+  ]
+ ],
+ "plan": [
+  [
+   "00",
+   "Spontaneous Darija in parliament"
+  ],
+  [
+   "01",
+   "Darija ↔ French code-switching"
+  ],
+  [
+   "02",
+   "Numerals and figures"
+  ],
+  [
+   "03",
+   "Babble noise, ≈3 dB SNR"
+  ],
+  [
+   "04",
+   "Time-stretched speech, 1.3×"
+  ],
+  [
+   "05",
+   "4 s hard mute (hallucination check)"
+  ],
+  [
+   "06",
+   "Moroccan TV dialogue vs human transcript (score only, audio not shown)"
+  ]
+ ],
+ "scenes": [
+  {
+   "num": "TEST 00 · 7 tests",
+   "title": "Spontaneous Darija, plenary session",
+   "media": "data/tests/A_darija.mp4",
+   "transcript": "data/tests/A_darija.json",
+   "kind": "video",
+   "start": 16,
+   "end": 28,
+   "spec": [
+    [
+     "objective",
+     "Transcribe an MP's question delivered in Darija with MSA phrases"
+    ],
+    [
+     "input",
+     "House of Representatives, oral questions, 26 Oct 2026 · 12 s excerpt"
+    ],
+    [
+     "condition",
+     "Original audio, no preprocessing"
+    ],
+    [
+     "metric",
+     "Qualitative (no reference transcript)"
+    ]
+   ],
+   "result": "Darija forms kept as spoken: واللي · باش · واش كاين",
+   "credit": "Footage: Parlement_ma (YouTube), short excerpt",
+   "overlay": "Parlement_ma · 26 Oct 2026",
+   "hook": [
+    "Mistral × Morocco's Darija speech model",
+    "tested on parliament audio + 6 stress tests · transcript streams below"
+   ],
+   "hook_secs": 4
+  },
+  {
+   "num": "TEST 01 · 7 tests",
+   "title": "Darija ↔ French code-switching",
+   "media": "data/demo/bank.wav",
+   "transcript": "data/demo/bank.json",
+   "kind": "audio",
+   "start": 0,
+   "end": 16,
+   "spec": [
+    [
+     "objective",
+     "Keep French terms in Latin script inside Darija sentences"
+    ],
+    [
+     "input",
+     "Customer-service call · sample shipped with the model (Apache-2.0) · 16 s"
+    ],
+    [
+     "condition",
+     "Clean telephone-style audio"
+    ],
+    [
+     "metric",
+     "Qualitative: script and word order of the French spans"
+    ]
+   ],
+   "result": "French kept inline in Latin script: le mot de passe · trois fois · et du coup",
+   "credit": "Audio: Mistral model repository sample (Apache-2.0)"
+  },
+  {
+   "num": "TEST 03 · 7 tests",
+   "title": "Babble noise ≈3 dB SNR",
+   "media": "data/tests/C_noise.mp4",
+   "transcript": "data/tests/C_noise.json",
+   "kind": "video",
+   "start": 0,
+   "end": 12,
+   "spec": [
+    [
+     "objective",
+     "Robustness to competing speech"
+    ],
+    [
+     "input",
+     "12 s excerpt, transcribed clean beforehand"
+    ],
+    [
+     "condition",
+     "4 other speakers mixed in (−20 vs −23 LUFS, ≈3 dB SNR)"
+    ],
+    [
+     "metric",
+     "Character divergence from the clean-audio output"
+    ]
+   ],
+   "result": "3.7 % character divergence from the clean-audio transcript",
+   "credit": "Footage: Parlement_ma (YouTube), short excerpt · noise mixed in post",
+   "overlay": "Parlement_ma · 14 Dec 2026 · noise added"
+  },
+  {
+   "num": "TEST 05 · 7 tests",
+   "title": "Silence / hallucination check",
+   "media": "data/tests/E_silence.mp4",
+   "transcript": "data/tests/E_silence.json",
+   "kind": "video",
+   "start": 3,
+   "end": 14,
+   "badges": [
+    [
+     4,
+     8,
+     "AUDIO MUTED  7.0 – 11.0 s"
+    ]
+   ],
+   "spec": [
+    [
+     "objective",
+     "Check that the decoder emits nothing when there is no speech"
+    ],
+    [
+     "input",
+     "Session chair, 14 Dec 2026 · 11 s excerpt"
+    ],
+    [
+     "condition",
+     "Hard mute from 7.0 s to 11.0 s"
+    ],
+    [
+     "metric",
+     "Text tokens emitted inside the muted window"
+    ]
+   ],
+   "result": "Only pad steps during the mute (after the 480 ms lag). Muted words absent, nothing invented",
+   "credit": "Footage: Parlement_ma (YouTube), short excerpt · audio muted 7–11 s",
+   "overlay": "Parlement_ma · 14 Dec 2026"
+  }
+ ],
+ "results": [
+  [
+   "00",
+   "Spontaneous Darija",
+   "Parliament excerpt, original audio",
+   "Darija forms kept as spoken"
+  ],
+  [
+   "01",
+   "Code-switching",
+   "Darija + French call",
+   "French kept inline, Latin script"
+  ],
+  [
+   "02",
+   "Numerals",
+   "Budget figures",
+   "Figures exact"
+  ],
+  [
+   "03",
+   "Babble noise",
+   "≈3 dB SNR",
+   "3.7 % divergence vs clean output"
+  ],
+  [
+   "04",
+   "Fast speech",
+   "1.3× time-stretch",
+   "0.6 % divergence vs clean output"
+  ],
+  [
+   "05",
+   "Silence",
+   "4 s hard mute",
+   "No text emitted, no hallucination"
+  ],
+  [
+   "06",
+   "TV dialogue",
+   "Casablanca, 6 clips (not shown)",
+   "12.2 % CER vs human reference"
+  ]
+ ],
+ "bench": [
+  [
+   "Darija in the Wild",
+   [
+    [
+     "Voxtral RT Arabic",
+     9.69,
+     true
+    ],
+    [
+     "ElevenLabs Scribe v2",
+     12.58,
+     false
+    ],
+    [
+     "MAI-Transcribe 2",
+     14.01,
+     false
+    ],
+    [
+     "Gemini 3.8 Flash",
+     28.2,
+     false
+    ]
+   ]
+  ],
+  [
+   "Casablanca",
+   [
+    [
+     "Voxtral RT Arabic",
+     20.34,
+     true
+    ],
+    [
+     "MAI-Transcribe 2",
+     14.9,
+     false
+    ],
+    [
+     "Gemini 3.8 Flash",
+     21.64,
+     false
+    ]
+   ]
+  ]
+ ],
+ "closing": "Full version + code: github.com/OussamaERrafif/darija-stt-testbench · footage: Parlement_ma"
+}
